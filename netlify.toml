@@ -1,0 +1,34 @@
+# netlify.toml — Netlify build & deploy configuration for the Expense Tracker SPA
+# Docs: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  # Command Netlify runs to produce the production bundle
+  command = "npm run build"
+
+  # Directory that gets published after the build (CRA always outputs to /build)
+  publish = "build"
+
+# ── SPA redirect rule ──────────────────────────────────────────────────────────
+# Without this, Netlify serves a 404 for any URL that isn't "/" because the
+# file doesn't exist on disk — the client-side router handles it instead.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+# ── Security headers ───────────────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    # Adjust Content-Security-Policy if you add third-party scripts
+    Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; script-src 'self'; img-src 'self' data:;"
+
+# ── Cache static assets ────────────────────────────────────────────────────────
+# CRA hashes filenames so JS/CSS can be cached indefinitely
+[[headers]]
+  for = "/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
